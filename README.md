@@ -1,2 +1,2 @@
 # Rooted
-Date, intentional
+Date, intentionally 
