@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Rooted — Depth before the image</title>
+<meta name="description" content="A gentler dating app for people who are healing and growing. Connect through honest words, reveal when you're both ready." />
+<meta name="theme-color" content="#051612" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#051612;--card:#0b211b;--panel:#0f2a22;--line:rgba(244,236,218,.14);--cream:#f4ecda;--muted:#a9b8ae;--gold:#d8bd7a;--danger:#e58b73}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--cream);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;min-height:100%}
+h1,h2,h3,.serif{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea,select{font:inherit;color:var(--cream);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;width:100%;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{min-height:96px;resize:vertical;line-height:1.6}
+select option{background:var(--card)}
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px 110px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 22px;border-radius:999px;background:var(--gold);color:var(--bg);font-weight:600;font-size:14px}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
+.btn.small{height:36px;padding:0 14px;font-size:12px}
+.btn.block{width:100%}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.muted{color:var(--muted)}
+.brand{font-family:'Cormorant Garamond',serif;font-size:28px}
+.brand b{color:var(--gold);font-weight:400}
+/* landing */
+.hero{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:40px 24px;background:radial-gradient(ellipse at 50% 0%,#1d4a3a 0%,var(--bg) 65%)}
+.hero h1{font-size:84px;line-height:1}
+.hero .tag{font-family:'Cormorant Garamond',serif;font-size:38px;line-height:1.1;margin:10px 0 18px}
+.hero .tag em{color:var(--gold)}
+.hero p.copy{max-width:330px;margin:0 auto 28px;line-height:1.8;font-size:14px}
+.hero .actions{display:flex;flex-direction:column;gap:10px;align-items:center}
+.hero .actions .btn{width:260px}
+.principles{display:grid;gap:18px;max-width:360px;margin:44px auto 0;text-align:left;border-top:1px solid var(--line);padding-top:26px}
+.principles div{display:flex;gap:14px}
+.principles span{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:20px}
+.principles h3{font-size:22px}
+.principles p{font-size:12px;color:var(--muted);line-height:1.6}
+/* app chrome */
+header.top{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);max-width:560px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--panel);border-top:1px solid var(--line);padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:10}
+nav.tabs button{font-size:11px;color:var(--muted);padding:6px 14px;border-radius:10px}
+nav.tabs button.on{color:var(--gold);background:var(--card)}
+.badge{font-size:9px;border:1px solid var(--line);color:var(--gold);border-radius:4px;padding:3px 6px;margin-right:8px}
+.page-title{font-size:38px;line-height:1.15;margin:6px 0 4px}
+/* card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:18px}
+.card-top{display:flex;justify-content:space-between;align-items:center;padding:20px;border-bottom:1px solid var(--line)}
+.card-top h2{font-size:34px}
+.portrait{width:76px;height:92px;border-radius:8px;overflow:hidden;position:relative;flex-shrink:0;background:var(--panel)}
+.portrait.sm{width:52px;height:60px}
+.portrait .art{position:absolute;inset:-20%;filter:blur(14px);transition:filter 1.6s ease,inset 1.6s ease}
+.portrait img{width:100%;height:100%;object-fit:cover;animation:unblur 1.6s ease}
+@keyframes unblur{from{filter:blur(18px)}to{filter:blur(0)}}
+.portrait .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.answer{padding:18px 20px;border-bottom:1px solid var(--line)}
+.answer .q{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--gold)}
+.answer .a{font-family:'Cormorant Garamond',serif;font-size:22px;line-height:1.4;margin-top:8px}
+.res{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.res:active,.res:hover{color:var(--gold);border-color:var(--gold)}
+.card-foot{padding:14px 20px;font-size:10px;color:var(--muted);display:flex;justify-content:space-between}
+.row-actions{display:flex;justify-content:center;gap:12px;margin-top:18px}
+.empty{text-align:center;padding:60px 10px}
+.empty h2{font-size:34px;margin-bottom:8px}
+.empty p{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:22px}
+/* forms */
+.field{display:flex;flex-direction:column;gap:7px;margin:14px 0;font-size:12px}
+.field small{color:var(--muted);font-size:10px}
+.err{color:var(--danger);font-size:12px;margin:12px 0;line-height:1.6}
+.steps{display:flex;gap:6px;margin:16px 0}
+.steps span{flex:1;height:2px;background:var(--line)}
+.steps span.on{background:var(--gold)}
+/* matches */
+.match{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:16px 0;border-bottom:1px solid var(--line)}
+.match h3{font-size:26px}
+.match p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+/* chat */
+.chat{display:flex;flex-direction:column;height:calc(100dvh - 170px)}
+.chat-head{display:flex;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.chat-head h2{font-size:28px;flex:1}
+.stream{flex:1;overflow-y:auto;padding:16px 0}
+.msg{max-width:80%;width:fit-content;padding:10px 14px;margin:8px 0;background:var(--panel);border-radius:12px 12px 12px 2px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.msg.me{margin-left:auto;background:var(--gold);color:var(--bg);border-radius:12px 12px 2px 12px}
+.compose{display:flex;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.compose .btn{width:48px;padding:0;flex-shrink:0}
+.consent{text-align:center;color:var(--gold);font-size:12px;margin:10px 0;line-height:1.6}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(2,10,8,.75);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));animation:up .3s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font-size:32px;margin-bottom:6px}
+.fade{animation:fade .5s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== Config: public (publishable) key — safe in the browser, data is protected by Row Level Security =====
+const SUPABASE_URL = 'https://ildvvspsdxhzbyjyhrhr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_0fbBH0S41dnknkEQ0dp6Nw_5xhBe2ij';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const PROMPTS = ["What I'm healing from, gently","What I'm growing into","A small thing that makes me feel safe","My love language, honestly","What I've learned about myself this year"];
+const DEMO_ME = 'demo-you';
+const DEMO = [
+ ['Maya',28,'Brooklyn, NY',['#3d6b55','#d8bd7a'],["The idea that I need to have it all figured out. I'm learning to be kinder to the version of me that's still trying.","Someone who can say what they need without apologizing for needing it.","Rain on the window, a cup of tea, and silence that feels comfortable."]],
+ ['Leo',31,'Queens, NY',['#2a4f63','#9fc3b0'],["Feeling like rest has to be earned. I'm practicing slowing down.","A person who shows up. Not perfectly, but honestly and consistently.","Sunday coffee and a long walk with nowhere to be."]],
+ ['Ella',27,'Manhattan, NY',['#6b4a3d','#e8c9a0'],["A chapter I stayed in longer than I should have. Grateful for the lesson, ready for what's next.","Trusting my own voice, even when it shakes.","Someone remembering the little things I mention in passing."]],
+ ['Noah',30,'Jersey City, NJ',['#33503a','#c7d9a8'],["Keeping everything to myself. Letting people in is a practice, not a switch.","A life with more room for play, wonder and people I love.","Cooking together with music on."]],
+ ['June',29,'Brooklyn, NY',['#4f3d6b','#d9b8e8'],["Measuring my worth by how much I do for everyone else.","Softer boundaries and stronger roots. Both can exist at once.","A hug that lasts a little longer than expected."]],
+ ['Sam',32,'Hoboken, NJ',['#5c5a2e','#e8dca0'],["The pressure to always be the easygoing one. I'm allowed to have needs, too.","A relationship where being myself is enough.","A familiar voice on the other end of the phone."]],
+].map(([name,age,city,colors,words],i)=>({id:'demo-'+i,name,age,city,colors,answers:words.map((answer,j)=>({id:`demo-${i}-${j}`,prompt:PROMPTS[j],answer}))}));
+
+const S = {screen:'landing',demo:false,user:null,me:null,profiles:[],matches:[],messages:[],seen:new Set(),active:null,signup:true,step:0,err:'',busy:false,modal:null,chan:null,onb:null,photoUrls:{}};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => S.demo ? DEMO_ME : S.user?.id;
+const other = m => m.user_a === uid() ? m.user_b : m.user_a;
+const revealed = m => m.a_revealed && m.b_revealed;
+const iRevealed = m => m.user_a === uid() ? m.a_revealed : m.b_revealed;
+const theyRevealed = m => m.user_a === uid() ? m.b_revealed : m.a_revealed;
+const set = patch => { Object.assign(S, patch); render(); };
+const hue = id => { let h=0; for (const c of String(id)) h=(h*31+c.charCodeAt(0))%360; return h; };
+
+function portrait(p, show, sm){
+  const cls = 'portrait'+(sm?' sm':'');
+  if (show) {
+    if (S.demo) return `<div class="${cls}"><div class="art" style="inset:0;filter:none;background:linear-gradient(160deg,${p.colors[0]},${p.colors[1]})"></div><div class="lock serif" style="font-size:${sm?22:34}px">${esc(p.name[0])}</div></div>`;
+    const url = S.photoUrls[p.id];
+    if (url) return `<div class="${cls}"><img src="${esc(url)}" alt="${esc(p.name)}"></div>`;
+    loadPhoto(p);
+  }
+  const c = p.colors || [`hsl(${hue(p.id)} 35% 30%)`,`hsl(${(hue(p.id)+60)%360} 40% 60%)`];
+  return `<div class="${cls}"><div class="art" style="background:linear-gradient(160deg,${c[0]},${c[1]})"></div><div class="lock">🔒</div></div>`;
+}
+async function loadPhoto(p){
+  if (S.photoUrls[p.id] === 'loading' || !p.photo_url) return;
+  S.photoUrls[p.id] = 'loading';
+  const { data } = await sb.storage.from('photos').createSignedUrl(p.photo_url, 600);
+  S.photoUrls[p.id] = data?.signedUrl || '';
+  render();
+}
+
+// ===== data =====
+async function loadAll(){
+  const me = uid();
+  const [ps, ms, rs] = await Promise.all([
+    sb.from('profiles').select('*, answers(*)'),
+    sb.from('matches').select('*').or(`user_a.eq.${me},user_b.eq.${me}`).order('created_at',{ascending:false}),
+    sb.from('resonances').select('to_id').eq('from_id', me),
+  ]);
+  const err = ps.error || ms.error || rs.error; if (err) throw err;
+  S.me = ps.data.find(p=>p.id===me) || null;
+  S.profiles = ps.data.filter(p=>p.id!==me && p.name && p.answers?.length);
+  S.matches = ms.data;
+  S.seen = new Set(rs.data.map(r=>r.to_id));
+  return !!(S.me && S.me.answers?.length >= 3);
+}
+function subscribeMatches(){
+  if (S.chan) sb.removeChannel(S.chan);
+  S.chan = sb.channel('rooted-'+uid())
+    .on('postgres_changes',{event:'*',schema:'public',table:'matches'}, async ({new:m})=>{
+      if (!m || ![m.user_a,m.user_b].includes(uid())) return;
+      const isNew = !S.matches.some(x=>x.id===m.id);
+      S.matches = [m, ...S.matches.filter(x=>x.id!==m.id)];
+      if (isNew) await loadAll().catch(()=>{});
+      render();
+    })
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'}, ({new:msg})=>{
+      if (!S.matches.some(m=>m.id===msg.match_id)) return;
+      if (!S.messages.some(x=>x.id===msg.id)) { S.messages.push(msg); render(); }
+    })
+    .subscribe();
+}
+async function openChat(id){
+  S.active = id; S.screen = 'chat'; render();
+  if (S.demo) return;
+  const { data } = await sb.from('messages').select('*').eq('match_id', id).order('created_at');
+  S.messages = [...S.messages.filter(m=>m.match_id!==id), ...(data||[])];
+  render();
+}
+
+// ===== actions =====
+function startDemo(){ set({demo:true,profiles:DEMO,matches:[],messages:[],seen:new Set(),screen:'discover',err:''}); }
+async function signOut(){ if(!S.demo) await sb.auth.signOut(); if(S.chan) sb.removeChannel(S.chan); set({demo:false,user:null,me:null,profiles:[],matches:[],messages:[],seen:new Set(),screen:'landing',chan:null}); }
+async function authSubmit(e){
+  e.preventDefault(); const email=$('#email').value.trim(), password=$('#pw').value;
+  set({busy:true,err:''});
+  try{
+    if (S.signup){
+      const { data, error } = await sb.auth.signUp({ email, password, options:{ emailRedirectTo: location.href.split('#')[0] } });
+      if (error) throw error;
+      if (!data.session) return set({busy:false, modal:{type:'info', title:'Check your inbox.', text:`We sent a confirmation link to ${email}. Confirm it, then log in.`}});
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error;
+    }
+  }catch(x){ set({err:x.message}); }
+  set({busy:false});
+}
+async function afterLogin(user){
+  S.user = user; S.demo = false;
+  try { const done = await loadAll(); subscribeMatches(); set({screen: done ? 'discover' : 'onboarding', step:0}); }
+  catch(x){ set({err:x.message, screen:'discover'}); }
+}
+async function onbSubmit(e){
+  e.preventDefault(); const o = S.onb; set({err:''});
+  if (S.step===0){
+    o.name=$('#name').value.trim(); o.age=parseInt($('#age').value,10); o.city=$('#city').value.trim();
+    if (!o.name||!o.city) return set({err:'Please add your first name and city.'});
+    if (!(o.age>=18&&o.age<=120)) return set({err:'Rooted is for adults 18 and over.'});
+    if (!o.file && !S.me?.photo_url) return set({err:'Choose a photo to continue.'});
+    return set({step:1});
+  }
+  o.answers = [0,1,2].map(i=>({prompt:$('#p'+i).value, answer:$('#a'+i).value.trim()}));
+  if (new Set(o.answers.map(a=>a.prompt)).size!==3) return set({err:'Choose three different prompts.'});
+  if (o.answers.some(a=>!a.answer)) return set({err:'Answer all three — honesty is enough.'});
+  set({busy:true});
+  try{
+    let path = S.me?.photo_url || '';
+    if (o.file){
+      const ext = o.file.type==='image/png'?'png':o.file.type==='image/webp'?'webp':'jpg';
+      path = `${uid()}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await sb.storage.from('photos').upload(path, o.file, { contentType:o.file.type }); if (error) throw error;
+    }
+    const { error } = await sb.rpc('save_onboarding',{ p_name:o.name, p_age:o.age, p_city:o.city, p_photo:path, p_answers:o.answers });
+    if (error) throw error;
+    await loadAll(); set({busy:false, screen:'discover'});
+  }catch(x){ set({busy:false, err:x.message}); }
+}
+async function resonate(e){
+  e.preventDefault(); const { profile, answer } = S.modal; const note = $('#note').value.trim();
+  set({busy:true,err:''});
+  try{
+    if (S.demo){
+      const m = { id:'m-'+profile.id, user_a:DEMO_ME, user_b:profile.id, a_revealed:false, b_revealed:false, created_at:new Date().toISOString() };
+      S.matches = [m, ...S.matches]; S.seen.add(profile.id);
+      S.messages.push({ id:crypto.randomUUID(), match_id:m.id, sender_id:profile.id, body:`I'm really glad that resonated with you${note?' — and thank you for your note':''}. What's something small that brought you joy today?`, created_at:new Date().toISOString() });
+      return set({busy:false, modal:{type:'match', profile, match:m}});
+    }
+    const { error } = await sb.from('resonances').insert({ from_id:uid(), to_id:profile.id, answer_id:answer.id, note: note||null });
+    if (error) throw error;
+    S.seen.add(profile.id);
+    const { data: m } = await sb.from('matches').select('*').or(`and(user_a.eq.${uid()},user_b.eq.${profile.id}),and(user_a.eq.${profile.id},user_b.eq.${uid()})`).maybeSingle();
+    if (m){ S.matches = [m, ...S.matches.filter(x=>x.id!==m.id)]; return set({busy:false, modal:{type:'match', profile, match:m}}); }
+    set({busy:false, modal:{type:'info', title:'Your words are on their way.', text:`If ${profile.name} resonates with you too, a connection will grow.`}});
+  }catch(x){ set({busy:false, err:x.message}); }
+}
+async function send(e){
+  e.preventDefault(); const input=$('#body'); const body=input.value.trim(); if(!body) return;
+  input.value='';
+  if (S.demo){ S.messages.push({id:crypto.randomUUID(),match_id:S.active,sender_id:DEMO_ME,body,created_at:new Date().toISOString()}); return render(); }
+  const { data, error } = await sb.from('messages').insert({ match_id:S.active, sender_id:uid(), body }).select().single();
+  if (error) return set({err:error.message});
+  if (!S.messages.some(m=>m.id===data.id)) S.messages.push(data);
+  render();
+}
+async function reveal(asThem){
+  const m = S.matches.find(x=>x.id===S.active); if(!m) return;
+  const who = asThem ? other(m) : uid();
+  const patch = who===m.user_a ? {a_revealed:true} : {b_revealed:true};
+  if (S.demo){ Object.assign(m, patch); return set({modal:null}); }
+  const { data, error } = await sb.from('matches').update(patch).eq('id', m.id).select().single();
+  if (error) return set({err:error.message, modal:null});
+  Object.assign(m, data); set({modal:null});
+}
+
+// ===== views =====
+function vLanding(){ return `<section class="hero fade">
+  <p class="eyebrow">For the beautifully unfinished</p>
+  <h1 style="margin-top:14px">Rooted<b style="color:var(--gold);font-weight:400">.</b></h1>
+  <p class="tag">Depth before<br><em>the image.</em></p>
+  <p class="copy muted">You don't have to be a finished masterpiece to be loved. Meet someone who's growing, too.</p>
+  <div class="actions">
+    <button class="btn" data-a="signup">Find your connection →</button>
+    <button class="btn ghost" data-a="demo">Try demo mode ✦</button>
+    <button class="muted" style="font-size:12px;margin-top:6px" data-a="login">I already have roots here · Log in</button>
+  </div>
+  <div class="principles">
+    <div><span>01</span><div><h3>Your story comes first.</h3><p>Profiles open with honest answers, not photos.</p></div></div>
+    <div><span>02</span><div><h3>Resonate, don't swipe.</h3><p>Respond to the words that feel familiar.</p></div></div>
+    <div><span>03</span><div><h3>Reveal when you're ready.</h3><p>Photos stay hidden until you both choose to let each other in.</p></div></div>
+  </div></section>`; }
+function vAuth(){ return `<div class="wrap fade">
+  <button class="muted" data-a="home">← Back</button>
+  <p class="eyebrow" style="margin-top:28px">Your next chapter</p>
+  <h1 class="page-title">${S.signup?'Come as you are.':'Welcome back.'}</h1>
+  <p class="muted" style="font-size:13px;line-height:1.7">${S.signup?"There's room here for who you are, and who you're becoming.":'Good connections are worth coming back to.'}</p>
+  <form id="authf">
+    <label class="field">Email<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+    <label class="field">Password<input id="pw" type="password" required minlength="8" autocomplete="${S.signup?'new-password':'current-password'}" placeholder="At least 8 characters"></label>
+    ${S.err?`<p class="err">${esc(S.err)}</p>`:''}
+    <button class="btn block" ${S.busy?'disabled':''}>${S.busy?'<span class="spin"></span>':(S.signup?'Plant a beginning →':'Log in →')}</button>
+  </form>
+  <p class="muted" style="text-align:center;font-size:12px;margin-top:18px">${S.signup?'Already have roots here?':'New to Rooted?'} <button style="color:var(--gold)" data-a="toggleauth">${S.signup?'Log in':'Sign up'}</button></p>
+</div>`; }
+function vOnboarding(){
+  const o = S.onb ||= { name:S.me?.name||'', age:S.me?.age||'', city:S.me?.city||'', file:null, preview:'', answers: S.me?.answers?.length===3 ? S.me.answers.map(a=>({prompt:a.prompt,answer:a.answer})) : PROMPTS.slice(0,3).map(p=>({prompt:p,answer:''})) };
+  const body = S.step===0 ? `
+    <label class="field">First name<input id="name" maxlength="60" value="${esc(o.name)}" placeholder="Your first name"></label>
+    <label class="field">Age<input id="age" type="number" min="18" max="120" value="${esc(o.age)}" placeholder="28"></label>
+    <label class="field">City<input id="city" maxlength="100" value="${esc(o.city)}" placeholder="Where you're growing"></label>
+    <div class="field">Your photo
+      <div style="display:flex;gap:14px;align-items:center">
+        ${o.preview?`<div class="portrait sm"><img src="${o.preview}" alt="preview"></div>`:'<div class="portrait sm"><div class="lock">🌱</div></div>'}
+        <label class="btn ghost small">${o.file||S.me?.photo_url?'Change photo':'Choose photo'}<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+      </div><small>Just one. Hidden until you both reveal.</small></div>`
+  : o.answers.map((a,i)=>`<div class="field">A window into you · ${i+1}
+      <select id="p${i}">${PROMPTS.map(p=>`<option ${p===a.prompt?'selected':''}>${esc(p)}</option>`).join('')}</select>
+      <textarea id="a${i}" maxlength="1000" placeholder="Take a breath. What feels true?">${esc(a.answer)}</textarea></div>`).join('');
+  return `<div class="wrap fade">
+    <p class="eyebrow" style="margin-top:12px">A little about you · ${S.step+1} of 2</p>
+    <div class="steps"><span class="on"></span><span class="${S.step?'on':''}"></span></div>
+    <h1 class="page-title">${S.step===0?'Start with your roots.':'Let your story lead.'}</h1>
+    <p class="muted" style="font-size:13px">${S.step===0?'The essentials, before the deeper things.':'Three small windows into your world.'}</p>
+    <form id="onbf">${body}
+      ${S.err?`<p class="err">${esc(S.err)}</p>`:''}
+      <div style="display:flex;gap:10px;margin-top:16px">
+        ${S.step?'<button type="button" class="btn ghost" data-a="back">←</button>':''}
+        <button class="btn" style="flex:1" ${S.busy?'disabled':''}>${S.busy?'<span class="spin"></span>':(S.step===0?'A little deeper →':'Begin discovering →')}</button>
+      </div></form></div>`;
+}
+function vDiscover(){
+  const left = S.profiles.filter(p=>!S.seen.has(p.id) && !S.matches.some(m=>other(m)===p.id));
+  const p = left[0];
+  if (!p) return `<div class="wrap"><div class="empty fade"><h2>Let it settle.</h2><p>${S.demo?"You've met all six people. Your connections are waiting.":"You've met everyone here for now. Invite a friend to sign up and resonate back."}</p><button class="btn" data-a="tab" data-v="matches">See connections →</button></div></div>`;
+  return `<div class="wrap fade">
+    <p class="eyebrow">A meeting of minds</p><h1 class="page-title">Discover a little deeper.</h1>
+    <p class="muted" style="font-size:12px">Tap <b style="color:var(--gold);font-weight:500">Resonate</b> on the words that feel familiar.</p>
+    <article class="card">
+      <div class="card-top"><div><p class="eyebrow muted" style="color:var(--muted)">Someone growing, too</p><h2>${esc(p.name)}<span class="muted" style="font-size:22px">, ${esc(p.age)}</span></h2><p class="muted" style="font-size:12px">📍 ${esc(p.city)}</p></div>${portrait(p,false)}</div>
+      ${p.answers.map(a=>`<section class="answer"><div class="q"><span>${esc(a.prompt)}</span><button class="res" data-a="res" data-p="${esc(p.id)}" data-ans="${esc(a.id)}">♡ Resonate</button></div><p class="a">“${esc(a.answer)}”</p></section>`).join('')}
+      <div class="card-foot"><span>🔒 A face is only part of a person.</span><span>${left.length} open</span></div>
+    </article>
+    <div class="row-actions"><button class="btn ghost small" data-a="pass" data-p="${esc(p.id)}">✕ Pass gently</button></div>
+  </div>`;
+}
+function vMatches(){
+  const rows = S.matches.map(m=>{ const p=[...S.profiles,...(S.demo?DEMO:[])].find(x=>x.id===other(m)); if(!p) return '';
+    const last=S.messages.filter(x=>x.match_id===m.id).at(-1);
+    return `<button class="match" data-a="chat" data-m="${esc(m.id)}">${portrait(p,revealed(m),true)}<div style="flex:1;min-width:0"><h3>${esc(p.name)}</h3><p>${esc(last?.body||'You found something familiar in each other.')}</p><p style="color:var(--gold);font-size:10px;margin-top:4px">${revealed(m)?'✓ Mutually revealed':'🔒 Depth before the image'}</p></div><span class="muted">→</span></button>`; }).join('');
+  return `<div class="wrap fade"><p class="eyebrow">Where something grows</p><h1 class="page-title">Your connections.</h1>
+    ${S.matches.length?`<div style="margin-top:14px;border-top:1px solid var(--line)">${rows}</div>`:`<div class="empty"><h2>Good things take root.</h2><p>When someone resonates with you too, you'll find each other here.</p><button class="btn" data-a="tab" data-v="discover">Meet someone →</button></div>`}</div>`;
+}
+function vChat(){
+  const m = S.matches.find(x=>x.id===S.active); const p = m && [...S.profiles,...(S.demo?DEMO:[])].find(x=>x.id===other(m));
+  if (!m||!p) return vMatches();
+  const msgs = S.messages.filter(x=>x.match_id===m.id).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+  const r = revealed(m), mine = iRevealed(m), theirs = theyRevealed(m);
+  const note = r ? 'You both chose to reveal. Hello, a little more of you.' : mine ? `Your photo stays hidden until ${esc(p.name)} is ready, too.` : theirs ? `${esc(p.name)} is ready to reveal — only if you are, too.` : '';
+  return `<div class="wrap fade" style="padding-bottom:90px"><div class="chat">
+    <div class="chat-head"><button data-a="tab" data-v="matches" class="muted" style="font-size:20px">←</button>${portrait(p,r,true)}<h2>${esc(p.name)}</h2>
+      <button class="btn small ${mine?'ghost':''}" ${mine?'disabled':''} data-a="askreveal">${r?'✓ Revealed':mine?'You\'re ready':'🔒 Reveal'}</button></div>
+    ${note?`<p class="consent">${note}</p>`:''}
+    ${S.demo&&mine&&!theirs?`<button class="consent" style="width:100%" data-a="demoreveal">Demo: ${esc(p.name)} chooses to reveal ✦</button>`:''}
+    <div class="stream" id="stream">${msgs.length?'':'<p class="muted" style="text-align:center;font-size:12px">What\'s something small that made you feel like yourself today?</p>'}${msgs.map(x=>`<div class="msg ${x.sender_id===uid()?'me':''}">${esc(x.body)}</div>`).join('')}</div>
+    ${S.err?`<p class="err">${esc(S.err)}</p>`:''}
+    <form class="compose" id="sendf"><input id="body" maxlength="2000" placeholder="Say something real…" autocomplete="off"><button class="btn">➤</button></form>
+  </div></div>`;
+}
+function vProfile(){
+  if (S.demo) return `<div class="wrap"><div class="empty fade"><h2>You belong here, too.</h2><p>You're exploring as a guest. When you're ready, start with your own story.</p><button class="btn" data-a="exitsignup">Create your profile →</button></div></div>`;
+  const me = S.me; if (!me) return '';
+  return `<div class="wrap fade"><p class="eyebrow">Still becoming</p><h1 class="page-title">${esc(me.name)}, ${esc(me.age)}</h1><p class="muted" style="font-size:12px">📍 ${esc(me.city)}</p>
+    ${me.answers.map(a=>`<section class="answer" style="padding-left:0;padding-right:0"><div class="q">${esc(a.prompt)}</div><p class="a">${esc(a.answer)}</p></section>`).join('')}
+    <button class="btn ghost" style="margin-top:18px" data-a="edit">Edit my story</button></div>`;
+}
+function vModal(){
+  const md = S.modal; if (!md) return '';
+  if (md.type==='res') return `<div class="modal" data-a="close"><div class="sheet" data-stop><h2>Something feels familiar.</h2><p class="muted" style="font-size:13px">Resonate with ${esc(md.profile.name)}'s words. A short note can be a lovely beginning.</p><p class="serif" style="color:var(--gold);font-size:22px;margin-top:12px">${esc(md.answer.prompt)}</p>
+    <form id="resf"><label class="field">A note, if you'd like<textarea id="note" maxlength="280" placeholder="This resonated with me because…"></textarea></label>${S.err?`<p class="err">${esc(S.err)}</p>`:''}<button class="btn block" ${S.busy?'disabled':''}>${S.busy?'<span class="spin"></span>':'♡ Send resonance'}</button></form></div></div>`;
+  if (md.type==='match') return `<div class="modal"><div class="sheet" style="text-align:center"><p style="font-size:34px;color:var(--gold)">♡</p><h2>A little spark. A deeper root.</h2><p class="muted" style="font-size:13px;margin-bottom:18px">You and ${esc(md.profile.name)} resonated with each other.${S.demo?' (Simulated in demo mode.)':''}</p><button class="btn block" data-a="chat" data-m="${esc(md.match.id)}">Say something real →</button><button class="muted" style="margin-top:14px;font-size:13px" data-a="close">Keep discovering</button></div></div>`;
+  if (md.type==='reveal') return `<div class="modal" data-a="close"><div class="sheet" data-stop><h2>A little more of you.</h2><p class="muted" style="font-size:13px;line-height:1.7">Your photo will only be shared when you both choose to reveal. This can't be undone.</p><button class="btn block" style="margin-top:16px" data-a="reveal">I'm ready to reveal ♡</button><button class="btn ghost block" style="margin-top:10px" data-a="close">A little more time</button></div></div>`;
+  return `<div class="modal" data-a="close"><div class="sheet" data-stop><h2>${esc(md.title)}</h2><p class="muted" style="font-size:13px;line-height:1.7;margin-bottom:16px">${esc(md.text)}</p><button class="btn block" data-a="close">Okay</button></div></div>`;
+}
+function render(){
+  const inApp = ['discover','matches','chat','profile'].includes(S.screen);
+  const view = {landing:vLanding,auth:vAuth,onboarding:vOnboarding,discover:vDiscover,matches:vMatches,chat:vChat,profile:vProfile}[S.screen]();
+  const top = S.screen==='landing' ? '' : `<header class="top"><button class="brand" data-a="${inApp?'tab':'home'}" data-v="discover">rooted<b>.</b></button><div>${S.demo?'<span class="badge">DEMO</span>':''}${inApp?`<button class="muted" style="font-size:12px" data-a="signout">${S.demo?'Exit':'Log out'}</button>`:''}</div></header>`;
+  const tabs = inApp ? `<nav class="tabs">${[['discover','🧭 Discover'],['matches',`♡ Connections${S.matches.length?' '+S.matches.length:''}`],['profile','🌱 My roots']].map(([k,l])=>`<button class="${(S.screen===k||(k==='matches'&&S.screen==='chat'))?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav>` : '';
+  const keep = {}; for (const id of ['body','note']) { const el=$('#'+id); if (el) keep[id]={v:el.value,f:document.activeElement===el}; }
+  $('#app').innerHTML = top + view + tabs + vModal();
+  for (const [id,k] of Object.entries(keep)) { const el=$('#'+id); if (el) { el.value=k.v; if (k.f) el.focus(); } }
+  const st = $('#stream'); if (st) st.scrollTop = st.scrollHeight;
+  $('#authf')?.addEventListener('submit', authSubmit);
+  $('#onbf')?.addEventListener('submit', onbSubmit);
+  $('#resf')?.addEventListener('submit', resonate);
+  $('#sendf')?.addEventListener('submit', send);
+  $('#photo')?.addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>5*1024*1024) return set({err:'Choose a photo under 5 MB.'}); S.onb.name=$('#name').value; S.onb.age=$('#age').value; S.onb.city=$('#city').value; S.onb.file=f; S.onb.preview=URL.createObjectURL(f); set({err:''}); });
+}
+document.addEventListener('click', e=>{
+  if (e.target.closest('[data-stop]') && !e.target.closest('[data-a]')) return;
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a;
+  if (el.closest('[data-stop]') && el.dataset.a==='close' && el.classList.contains('modal')) return;
+  if (a==='close' && el.classList.contains('modal') && e.target!==el) return;
+  const all = [...S.profiles,...(S.demo?DEMO:[])];
+  ({
+    demo: startDemo,
+    signup: ()=>set({screen:'auth',signup:true,err:''}),
+    login: ()=>set({screen:'auth',signup:false,err:''}),
+    toggleauth: ()=>set({signup:!S.signup,err:''}),
+    home: ()=>set({screen:'landing',err:''}),
+    tab: ()=>set({screen:el.dataset.v,err:'',modal:null}),
+    signout: signOut,
+    exitsignup: async()=>{ await signOut(); set({screen:'auth',signup:true}); },
+    back: ()=>set({step:0,err:''}),
+    edit: ()=>set({screen:'onboarding',step:0,onb:null,err:''}),
+    pass: ()=>{ S.seen.add(el.dataset.p); render(); },
+    res: ()=>{ const p=all.find(x=>x.id===el.dataset.p); set({err:'',modal:{type:'res',profile:p,answer:p.answers.find(x=>x.id===el.dataset.ans)}}); },
+    chat: ()=>{ S.modal=null; openChat(el.dataset.m); },
+    askreveal: ()=>set({modal:{type:'reveal'}}),
+    reveal: ()=>reveal(false),
+    demoreveal: ()=>reveal(true),
+    close: ()=>set({modal:null,err:''}),
+  })[a]?.();
+});
+
+sb.auth.onAuthStateChange((event, session)=>{
+  if (S.demo) return;
+  if (session?.user && (event==='SIGNED_IN'||event==='INITIAL_SESSION') && S.user?.id!==session.user.id) setTimeout(()=>afterLogin(session.user),0);
+  if (event==='SIGNED_OUT') { S.user=null; }
+});
+render();
+</script>
+</body>
+</html>
