@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Rooted — Depth before the image</title>
+<title>Rooted — Stay grounded. Grow together.</title>
 <meta name="description" content="A gentler dating app for people who are healing and growing. Connect through honest words, reveal when you're both ready." />
 <meta name="theme-color" content="#051612" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -34,6 +34,7 @@ select option{background:var(--card)}
 .hero h1{font-size:84px;line-height:1}
 .hero .tag{font-family:'Cormorant Garamond',serif;font-size:38px;line-height:1.1;margin:10px 0 18px}
 .hero .tag em{color:var(--gold)}
+.hero .slogan{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:22px;color:var(--gold);margin:0 0 14px}
 .hero p.copy{max-width:330px;margin:0 auto 28px;line-height:1.8;font-size:14px}
 .hero .actions{display:flex;flex-direction:column;gap:10px;align-items:center}
 .hero .actions .btn{width:260px}
@@ -278,6 +279,7 @@ function vLanding(){ return `<section class="hero fade">
   <p class="eyebrow">For the beautifully unfinished</p>
   <h1 style="margin-top:14px">Rooted<b style="color:var(--gold);font-weight:400">.</b></h1>
   <p class="tag">Depth before<br><em>the image.</em></p>
+  <p class="slogan">🌱 Stay grounded. Grow together.</p>
   <p class="copy muted">You don't have to be a finished masterpiece to be loved. Meet someone who's growing, too.</p>
   <div class="actions">
     <button class="btn" data-a="signup">Find your connection →</button>
@@ -288,7 +290,8 @@ function vLanding(){ return `<section class="hero fade">
     <div><span>01</span><div><h3>Your story comes first.</h3><p>Profiles open with honest answers, not photos.</p></div></div>
     <div><span>02</span><div><h3>Resonate, don't swipe.</h3><p>Respond to the words that feel familiar.</p></div></div>
     <div><span>03</span><div><h3>Reveal when you're ready.</h3><p>Photos stay hidden until you both choose to let each other in.</p></div></div>
-  </div></section>`; }
+  </div>
+  <p class="muted" style="font-size:11px;margin-top:34px">Where love takes root. 🌿</p></section>`; }
 function vAuth(){ return `<div class="wrap fade">
   <button class="muted" data-a="home">← Back</button>
   <p class="eyebrow" style="margin-top:28px">Your next chapter</p>
