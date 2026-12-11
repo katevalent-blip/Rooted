@@ -57,8 +57,14 @@ nav.tabs button.on{color:var(--gold);background:var(--card)}
 .portrait{width:76px;height:92px;border-radius:8px;overflow:hidden;position:relative;flex-shrink:0;background:var(--panel)}
 .portrait.sm{width:52px;height:60px}
 .portrait .art{position:absolute;inset:-20%;filter:blur(14px);transition:filter 1.6s ease,inset 1.6s ease}
-.portrait img{width:100%;height:100%;object-fit:cover;animation:unblur 1.6s ease}
-@keyframes unblur{from{filter:blur(18px)}to{filter:blur(0)}}
+.portrait img{width:100%;height:100%;object-fit:cover;animation:unblur 4s ease}
+.portrait img.seen{animation:none}
+.portrait img.blurred{filter:blur(14px);transform:scale(1.35);animation:none}
+@keyframes unblur{0%{filter:blur(18px);transform:scale(1.35)}100%{filter:blur(0);transform:scale(1)}}
+.portrait.big{width:170px;height:210px;margin:6px auto 4px;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.portrait.big .lock{font-size:26px}
+.hello{text-align:center;font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold);animation:fade 2s ease 2.5s both}
+.autoplay{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);z-index:60;background:var(--gold);color:var(--bg);font-size:12px;font-weight:600;border-radius:999px;padding:8px 16px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .portrait .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px}
 .answer{padding:18px 20px;border-bottom:1px solid var(--line)}
 .answer .q{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:11px;color:var(--gold)}
@@ -112,6 +118,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const PROMPTS = ["What I'm healing from, gently","What I'm growing into","A small thing that makes me feel safe","My love language, honestly","What I've learned about myself this year"];
 const DEMO_ME = 'demo-you';
+const DEMO_PHOTOS = ["https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=500&q=80&fit=crop&crop=faces", "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=500&q=80&fit=crop&crop=faces", "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&q=80&fit=crop&crop=faces", "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=500&q=80&fit=crop&crop=faces", "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=500&q=80&fit=crop&crop=faces", "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=500&q=80&fit=crop&crop=faces"]; // stock photos for demo profiles only
 const DEMO = [
  ['Maya',28,'Brooklyn, NY',['#3d6b55','#d8bd7a'],["The idea that I need to have it all figured out. I'm learning to be kinder to the version of me that's still trying.","Someone who can say what they need without apologizing for needing it.","Rain on the window, a cup of tea, and silence that feels comfortable."]],
  ['Leo',31,'Queens, NY',['#2a4f63','#9fc3b0'],["Feeling like rest has to be earned. I'm practicing slowing down.","A person who shows up. Not perfectly, but honestly and consistently.","Sunday coffee and a long walk with nowhere to be."]],
@@ -119,7 +126,7 @@ const DEMO = [
  ['Noah',30,'Jersey City, NJ',['#33503a','#c7d9a8'],["Keeping everything to myself. Letting people in is a practice, not a switch.","A life with more room for play, wonder and people I love.","Cooking together with music on."]],
  ['June',29,'Brooklyn, NY',['#4f3d6b','#d9b8e8'],["Measuring my worth by how much I do for everyone else.","Softer boundaries and stronger roots. Both can exist at once.","A hug that lasts a little longer than expected."]],
  ['Sam',32,'Hoboken, NJ',['#5c5a2e','#e8dca0'],["The pressure to always be the easygoing one. I'm allowed to have needs, too.","A relationship where being myself is enough.","A familiar voice on the other end of the phone."]],
-].map(([name,age,city,colors,words],i)=>({id:'demo-'+i,name,age,city,colors,answers:words.map((answer,j)=>({id:`demo-${i}-${j}`,prompt:PROMPTS[j],answer}))}));
+].map(([name,age,city,colors,words],i)=>({id:'demo-'+i,name,age,city,colors,demoPhoto:DEMO_PHOTOS[i],answers:words.map((answer,j)=>({id:`demo-${i}-${j}`,prompt:PROMPTS[j],answer}))}));
 
 const S = {screen:'landing',demo:false,user:null,me:null,profiles:[],matches:[],messages:[],seen:new Set(),active:null,signup:true,step:0,err:'',busy:false,modal:null,chan:null,onb:null,photoUrls:{}};
 const $ = s => document.querySelector(s);
@@ -132,12 +139,15 @@ const theyRevealed = m => m.user_a === uid() ? m.b_revealed : m.a_revealed;
 const set = patch => { Object.assign(S, patch); render(); };
 const hue = id => { let h=0; for (const c of String(id)) h=(h*31+c.charCodeAt(0))%360; return h; };
 
-function portrait(p, show, sm){
-  const cls = 'portrait'+(sm?' sm':'');
+const shown=new Set();
+function seenCls(p,show){ if(!show) return ''; if(shown.has(p.id)) return 'seen'; setTimeout(()=>shown.add(p.id),4200); return ''; }
+function portrait(p, show, sm, big){
+  const cls = 'portrait'+(sm?' sm':'')+(big?' big':'');
+  if (S.demo && p.demoPhoto) return `<div class="${cls}"><img class="${show?seenCls(p,show):'blurred'}" src="${p.demoPhoto}" alt="${show?esc(p.name):'Photo hidden until mutual reveal'}" onerror="this.remove()">${show?'':'<div class="lock">🔒</div>'}</div>`;
   if (show) {
     if (S.demo) return `<div class="${cls}"><div class="art" style="inset:0;filter:none;background:linear-gradient(160deg,${p.colors[0]},${p.colors[1]})"></div><div class="lock serif" style="font-size:${sm?22:34}px">${esc(p.name[0])}</div></div>`;
     const url = S.photoUrls[p.id];
-    if (url) return `<div class="${cls}"><img src="${esc(url)}" alt="${esc(p.name)}"></div>`;
+    if (url) return `<div class="${cls}"><img class="${seenCls(p,true)}" src="${esc(url)}" alt="${esc(p.name)}"></div>`;
     loadPhoto(p);
   }
   const c = p.colors || [`hsl(${hue(p.id)} 35% 30%)`,`hsl(${(hue(p.id)+60)%360} 40% 60%)`];
@@ -192,7 +202,7 @@ async function openChat(id){
 
 // ===== actions =====
 function startDemo(){ set({demo:true,profiles:DEMO,matches:[],messages:[],seen:new Set(),screen:'discover',err:''}); }
-async function signOut(){ if(!S.demo) await sb.auth.signOut(); if(S.chan) sb.removeChannel(S.chan); set({demo:false,user:null,me:null,profiles:[],matches:[],messages:[],seen:new Set(),screen:'landing',chan:null}); }
+async function signOut(){ stopStory(); if(!S.demo) await sb.auth.signOut(); if(S.chan) sb.removeChannel(S.chan); set({demo:false,user:null,me:null,profiles:[],matches:[],messages:[],seen:new Set(),screen:'landing',chan:null}); }
 async function authSubmit(e){
   e.preventDefault(); const email=$('#email').value.trim(), password=$('#pw').value;
   set({busy:true,err:''});
@@ -284,6 +294,7 @@ function vLanding(){ return `<section class="hero fade">
   <div class="actions">
     <button class="btn" data-a="signup">Find your connection →</button>
     <button class="btn ghost" data-a="demo">Try demo mode ✦</button>
+    <button class="btn ghost" data-a="story">▶ Watch a match unfold</button>
     <button class="muted" style="font-size:12px;margin-top:6px" data-a="login">I already have roots here · Log in</button>
   </div>
   <div class="principles">
@@ -364,7 +375,7 @@ function vChat(){
       <button class="btn small ${mine?'ghost':''}" ${mine?'disabled':''} data-a="askreveal">${r?'✓ Revealed':mine?'You\'re ready':'🔒 Reveal'}</button></div>
     ${note?`<p class="consent">${note}</p>`:''}
     ${S.demo&&mine&&!theirs?`<button class="consent" style="width:100%" data-a="demoreveal">Demo: ${esc(p.name)} chooses to reveal ✦</button>`:''}
-    <div class="stream" id="stream">${msgs.length?'':'<p class="muted" style="text-align:center;font-size:12px">What\'s something small that made you feel like yourself today?</p>'}${msgs.map(x=>`<div class="msg ${x.sender_id===uid()?'me':''}">${esc(x.body)}</div>`).join('')}</div>
+    <div class="stream" id="stream">${portrait(p,r,false,true)}${r?`<p class="hello">Hello, ${esc(p.name)}.</p>`:'<p class="muted" style="text-align:center;font-size:11px;margin-bottom:8px">🔒 Photos reveal when you both choose</p>'}${msgs.length?'':'<p class="muted" style="text-align:center;font-size:12px">What\'s something small that made you feel like yourself today?</p>'}${msgs.map(x=>`<div class="msg ${x.sender_id===uid()?'me':''}">${esc(x.body)}</div>`).join('')}</div>
     ${S.err?`<p class="err">${esc(S.err)}</p>`:''}
     <form class="compose" id="sendf"><input id="body" maxlength="2000" placeholder="Say something real…" autocomplete="off"><button class="btn">➤</button></form>
   </div></div>`;
@@ -390,14 +401,34 @@ function render(){
   const top = S.screen==='landing' ? '' : `<header class="top"><button class="brand" data-a="${inApp?'tab':'home'}" data-v="discover">rooted<b>.</b></button><div>${S.demo?'<span class="badge">DEMO</span>':''}${inApp?`<button class="muted" style="font-size:12px" data-a="signout">${S.demo?'Exit':'Log out'}</button>`:''}</div></header>`;
   const tabs = inApp ? `<nav class="tabs">${[['discover','🧭 Discover'],['matches',`♡ Connections${S.matches.length?' '+S.matches.length:''}`],['profile','🌱 My roots']].map(([k,l])=>`<button class="${(S.screen===k||(k==='matches'&&S.screen==='chat'))?'on':''}" data-a="tab" data-v="${k}">${l}</button>`).join('')}</nav>` : '';
   const keep = {}; for (const id of ['body','note']) { const el=$('#'+id); if (el) keep[id]={v:el.value,f:document.activeElement===el}; }
-  $('#app').innerHTML = top + view + tabs + vModal();
+  $('#app').innerHTML = top + view + tabs + vModal() + (S.story?'<button class="autoplay" data-a="stopstory">▶ Autoplay demo · tap to stop</button>':'');
   for (const [id,k] of Object.entries(keep)) { const el=$('#'+id); if (el) { el.value=k.v; if (k.f) el.focus(); } }
-  const st = $('#stream'); if (st) st.scrollTop = st.scrollHeight;
+  const st = $('#stream'); if (st) { if (S.scrollTopOnce) { st.scrollTop = 0; S.scrollTopOnce=false; } else st.scrollTop = st.scrollHeight; }
   $('#authf')?.addEventListener('submit', authSubmit);
   $('#onbf')?.addEventListener('submit', onbSubmit);
   $('#resf')?.addEventListener('submit', resonate);
   $('#sendf')?.addEventListener('submit', send);
   $('#photo')?.addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; if(f.size>5*1024*1024) return set({err:'Choose a photo under 5 MB.'}); S.onb.name=$('#name').value; S.onb.age=$('#age').value; S.onb.city=$('#city').value; S.onb.file=f; S.onb.preview=URL.createObjectURL(f); set({err:''}); });
+}
+let storyTimers=[];
+function stopStory(){ storyTimers.forEach(clearTimeout); storyTimers=[]; S.story=false; }
+function story(){
+  stopStory(); shown.clear(); startDemo(); S.story=true; render();
+  const maya = DEMO[0], at=(ms,fn)=>storyTimers.push(setTimeout(()=>{ if(S.story){ fn(); render(); } },ms));
+  at(2500, ()=>{ S.modal={type:'res',profile:maya,answer:maya.answers[0]}; });
+  at(3300, ()=>{ const n=$('#note'); if(n) n.value='This one hit home. I\'m learning that too.'; });
+  at(5500, ()=>{ const m={id:'m-'+maya.id,user_a:DEMO_ME,user_b:maya.id,a_revealed:false,b_revealed:false,created_at:new Date().toISOString()};
+    S.matches=[m]; S.seen.add(maya.id); S.modal={type:'match',profile:maya,match:m}; });
+  at(8000, ()=>{ S.modal=null; S.active='m-'+maya.id; S.screen='chat'; });
+  const say=(ms,from,body)=>at(ms,()=>S.messages.push({id:crypto.randomUUID(),match_id:'m-'+maya.id,sender_id:from,body,created_at:new Date().toISOString()}));
+  say(9000, maya.id, "Your note made me smile. What's something small that brought you joy today?");
+  say(11500, DEMO_ME, "Honestly? A long walk with no destination. Felt like breathing again.");
+  say(14000, maya.id, "That's my favorite kind of walk 🌿 I feel like I already know you a little.");
+  say(16500, DEMO_ME, "Same. Want to see each other?");
+  at(18500, ()=>{ S.matches[0].a_revealed=true; });
+  say(20500, maya.id, "I'm ready too 💛");
+  at(22000, ()=>{ S.matches[0].b_revealed=true; S.scrollTopOnce=true; });
+  at(30000, ()=>{ S.story=false; });
 }
 document.addEventListener('click', e=>{
   if (e.target.closest('[data-stop]') && !e.target.closest('[data-a]')) return;
@@ -408,6 +439,8 @@ document.addEventListener('click', e=>{
   const all = [...S.profiles,...(S.demo?DEMO:[])];
   ({
     demo: startDemo,
+    story: story,
+    stopstory: ()=>{ stopStory(); render(); },
     signup: ()=>set({screen:'auth',signup:true,err:''}),
     login: ()=>set({screen:'auth',signup:false,err:''}),
     toggleauth: ()=>set({signup:!S.signup,err:''}),
